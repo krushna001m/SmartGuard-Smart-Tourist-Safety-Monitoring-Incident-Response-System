@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timezone Conversion Test</title>
+    <style>
+        body { font-family: monospace; padding: 20px; background: #f5f5f5; }
+        .test-box { background: white; padding: 15px; margin: 10px 0; border-radius: 5px; border-left: 4px solid #007bff; }
+        .success { border-left-color: #28a745; }
+        .error { border-left-color: #dc3545; }
+        input { padding: 5px; font-size: 14px; }
+        button { padding: 8px 15px; cursor: pointer; }
+        pre { background: #f0f0f0; padding: 10px; border-radius: 3px; overflow-x: auto; }
+    </style>
+</head>
+<body>
+    <h1>🌍 Timezone Conversion Test</h1>
+    
+    <div class="test-box">
+        <h3>Test the corrected timezone conversion logic</h3>
+        <label>Select a time in your local timezone:</label><br><br>
+        <input type="datetime-local" id="testDateTime" value="2026-02-04T19:14">
+        <button onclick="testConversion()">Test Conversion</button>
+    </div>
+
+    <div id="results"></div>
+
+    <script>
+        function testConversion() {
+            const untilInput = document.getElementById("testDateTime").value;
+            const resultsDiv = document.getElementById("results");
+            
+            if (!untilInput) {
+                resultsDiv.innerHTML = '<div class="test-box error"><p>Please select a date/time</p></div>';
+                return;
+            }
+
+            // This is the CORRECTED logic from zone_editor.js
+            const parts = untilInput.split('T');
+            const [year, month, day] = parts[0].split('-').map(Number);
+            const [hours, minutes, seconds] = parts[1].split(':').map(Number);
+            
+            console.log(`Parsed: year=${year}, month=${month}, day=${day}, hours=${hours}, minutes=${minutes}`);
+            
+            // Create a UTC date treating the input as UTC (temporary)
+            const utcDate = new Date(Date.UTC(year, month - 1, day, hours, minutes, seconds || 0));
+            
+            // Get the timezone offset
+            const tzOffsetMinutes = new Date(year, month - 1, day, hours, minutes).getTimezoneOffset();
+            
+            // Apply correction: add the offset (which is negative for timezones ahead of UTC)
+            const correctedUtcTime = utcDate.getTime() + (tzOffsetMinutes * 60 * 1000);
+            const finalDate = new Date(correctedUtcTime);
+            
+            const iso = finalDate.toISOString();
+            
+            // Calculate what the local time back is
+            const localBack = new Date(finalDate.getTime() - (tzOffsetMinutes * 60 * 1000));
+            
+            const html = `
+                <div class="test-box success">
+                    <h3>✅ Conversion Result</h3>
+                    <pre>
+Input (datetime-local): ${untilInput}
+  Represents: ${new Date(year, month-1, day, hours, minutes).toLocaleString()}
+
+Timezone offset: ${tzOffsetMinutes} minutes (${(tzOffsetMinutes/60).toFixed(2)} hours)
+  Meaning: ${tzOffsetMinutes < 0 ? 'AHEAD' : 'BEHIND'} of UTC
+
+Step 1 - Treat as UTC: ${utcDate.toUTCString()}
+Step 2 - Apply offset: ${utcDate.getTime()} + (${tzOffsetMinutes * 60 * 1000}) ms
+Step 3 - Final UTC: ${finalDate.toUTCString()}
+
+ISO format (to send to backend): ${iso}
+Verification - back to local: ${localBack.toLocaleString()}
+                    </pre>
+                    <p><strong>Expected behavior:</strong> When you wait until the selected time in your local timezone, the zone should become hidden/expired.</p>
+                </div>
+            `;
+            
+            resultsDiv.innerHTML = html;
+            
+            // Also log to console
+            console.log(`Local input: ${untilInput}`);
+            console.log(`TZ offset: ${tzOffsetMinutes} min (${(tzOffsetMinutes/60).toFixed(2)} hours)`);
+            console.log(`Input treated as UTC: ${utcDate}`);
+            console.log(`Corrected to actual UTC: ${finalDate}`);
+            console.log(`ISO (sent to backend): ${iso}`);
+        }
+        
+        // Test on load
+        window.addEventListener('load', () => {
+            testConversion();
+        });
+    </script>
+</body>
+</html>

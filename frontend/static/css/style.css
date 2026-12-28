@@ -1,0 +1,794 @@
+:root {
+    --primary: #0056b3;
+    --secondary: #00a8cc;
+    --danger: #ff4757;
+    --dark: #2f3542;
+    --light: #f1f2f6;
+    --white: #ffffff;
+    --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* =========================
+   GLOBAL RESET
+========================= */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', sans-serif;
+}
+
+body {
+    background-color: var(--light);
+    color: var(--dark);
+    min-height: 100vh;
+    /* ✅ FIX */
+    display: flex;
+    flex-direction: column;
+}
+
+/* =========================
+   HEADER
+========================= */
+.dashboard-header {
+    background: var(--white);
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: var(--shadow);
+    position: relative;
+    /* ✅ FIX */
+    z-index: 1000;
+}
+
+.danger-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: #ff4757;
+    color: white;
+    padding: 12px 18px;
+    border-radius: 6px;
+    font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    opacity: 0;
+    transform: translateY(-10px);
+    transition: all 0.3s ease;
+    z-index: 9999;
+}
+
+.danger-toast.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.tourist-toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    min-width: 260px;
+    max-width: 350px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    z-index: 9999;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    transform: translateX(120%);
+    transition: all 0.4s ease;
+}
+
+.tourist-toast.show {
+    transform: translateX(0);
+}
+
+.tourist-toast.danger {
+    background: #e74c3c;
+}
+
+.tourist-toast.warning {
+    background: #f39c12;
+}
+
+.logo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    color: var(--primary);
+}
+
+.dashboard-nav a {
+    text-decoration: none;
+    color: var(--dark);
+    margin-left: 20px;
+    font-weight: 500;
+}
+
+.dashboard-nav a:hover {
+    color: var(--primary);
+}
+
+/* =========================
+   DASHBOARD LAYOUT (CRITICAL)
+========================= */
+.dashboard-layout {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+    min-height: 0;
+    /* 🔥 LEAFLET SAFE */
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+.dashboard-sidebar {
+    width: 340px;
+    min-width: 340px;
+    background: var(--white);
+    padding: 10px;
+    border-right: 1px solid #ddd;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    position: relative;
+    /* 🔒 FIX */
+    z-index: 2;
+}
+
+/* =========================
+   MAIN PANEL
+========================= */
+.dashboard-main {
+    flex: 1;
+    min-height: 0;
+    /* 🔥 REQUIRED */
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    gap: 10px;
+    background: #f8f9fa;
+}
+
+/* =========================
+   WELCOME HERO SECTION
+========================= */
+.welcome-hero {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 16px;
+    padding: 10px;
+    color: white;
+    box-shadow: 0 8px 24px rgba(102, 126, 234, 0.25);
+}
+
+.welcome-content {
+    max-width: 100%;
+}
+
+.welcome-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    margin: 0 0 10px 0;
+    color: white;
+}
+
+.welcome-subtitle {
+    font-size: 0.9rem;
+    margin: 0 0 25px 0;
+    opacity: 0.95;
+    line-height: 0.5;
+}
+
+.welcome-features {
+    display: flex;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.feature-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.15);
+    padding: 10px 16px;
+    border-radius: 25px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    backdrop-filter: blur(10px);
+    transition: all 0.3s ease;
+}
+
+.feature-item:hover {
+    background: rgba(255, 255, 255, 0.25);
+    transform: translateY(-2px);
+}
+
+.feature-icon {
+    font-size: 1.2rem;
+}
+
+/* =========================
+   MAP PREVIEW SECTION
+========================= */
+.map-preview-section {
+    background: white;
+    border-radius: 16px;
+    padding: 0;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 500px;
+}
+
+.map-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 10px;
+    border-bottom: 2px solid #f0f0f0;
+    background: linear-gradient(to bottom, #fafbfc 0%, #ffffff 100%);
+}
+
+.map-title-group {
+    flex: 1;
+}
+
+.map-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin: 0 0 5px 0;
+    color: var(--dark);
+}
+
+.map-subtitle {
+    font-size: 0.9rem;
+    margin: 0;
+    color: #666;
+}
+
+.map-status-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #e8f5e9;
+    color: #2e7d32;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.badge-dot {
+    width: 8px;
+    height: 8px;
+    background: #4caf50;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.6;
+        transform: scale(1.2);
+    }
+}
+
+/* =========================
+   CARDS
+========================= */
+.card {
+    background: var(--light);
+    padding: 6px;
+    border-radius: 10px;
+    border: 1px solid #eee;
+}
+
+.card h3 {
+    margin-bottom: 10px;
+    color: var(--dark);
+    font-size: 1.0rem;
+}
+
+/* =========================
+   STATUS INDICATORS
+========================= */
+.status-indicator {
+    font-size: 1.2rem;
+    font-weight: bold;
+    text-align: center;
+    padding: 10px;
+    border-radius: 5px;
+    margin-top: 10px;
+    display: block;
+}
+
+.status-indicator.safe {
+    background: #2ed573;
+    color: white;
+}
+
+.status-indicator.danger {
+    background: var(--danger);
+    color: white;
+    animation: flash 1s infinite;
+}
+
+@keyframes flash {
+    0% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.7;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+/* =========================
+   MANAGE SERVICE - ACTION CARDS
+========================= */
+.manage-service-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.section-title {
+    margin-bottom: 5px;
+    color: var(--dark);
+    font-size: 1.0rem;
+    padding: 0 8px;
+}
+
+.action-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--white);
+    padding: 14px;
+    border-radius: 10px;
+    border: 2px solid #e8e8e8;
+    text-decoration: none;
+    color: var(--dark);
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.action-card:hover {
+    border-color: var(--primary);
+    background: linear-gradient(135deg, #f8f9ff 0%, #ffffff 100%);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 86, 179, 0.15);
+}
+
+.action-icon {
+    font-size: 2rem;
+    min-width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #f0f4ff 0%, #e8eeff 100%);
+    border-radius: 10px;
+    transition: transform 0.3s ease;
+}
+
+.action-card:hover .action-icon {
+    transform: scale(1.1);
+}
+
+.action-content {
+    flex: 1;
+}
+
+.action-content h4 {
+    margin: 0 0 4px 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--dark);
+}
+
+.action-content p {
+    margin: 0;
+    font-size: 0.8rem;
+    color: #666;
+    line-height: 1.3;
+}
+
+/* =========================
+   RECOMMENDATIONS
+========================= */
+.rec-list {
+    list-style: none;
+}
+
+.rec-list li {
+    padding: 8px 0;
+    border-bottom: 1px solid #ddd;
+    font-size: 0.9rem;
+}
+
+/* =========================
+   SOS BUTTON
+========================= */
+.emergency-card {
+    text-align: center;
+}
+
+.emergency-selector {
+    margin-bottom: 15px;
+}
+
+.emergency-selector label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: var(--dark);
+    font-size: 0.95rem;
+}
+
+.emergency-dropdown {
+    width: 100%;
+    padding: 10px;
+    border: 2px solid var(--primary);
+    border-radius: 6px;
+    background-color: var(--white);
+    color: var(--dark);
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: border-color 0.3s, box-shadow 0.3s;
+}
+
+.emergency-dropdown:hover {
+    border-color: var(--secondary);
+}
+
+.emergency-dropdown:focus {
+    outline: none;
+    border-color: var(--secondary);
+    box-shadow: 0 0 5px rgba(0, 168, 204, 0.3);
+}
+
+.emergency-dropdown option {
+    padding: 8px;
+    background-color: var(--white);
+    color: var(--dark);
+}
+
+.sos-btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 50px;
+    border: none;
+    background: var(--danger);
+    color: white;
+    font-weight: bold;
+    font-size: 1rem;
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(255, 71, 87, 0.4);
+    transition: transform 0.2s;
+}
+
+.sos-btn:active {
+    transform: scale(0.98);
+}
+
+.sos-btn.holding {
+    background: #c0392b;
+    transform: scale(1.05);
+    box-shadow: 0 0 15px rgba(231, 76, 60, 0.8);
+}
+
+.sos-hint {
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 5px;
+}
+
+/* =========================
+   MAP CONTAINER (LEAFLET SAFE)
+========================= */
+.map-wrapper {
+    flex: 1;
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+/* Preview map - fills the map preview section */
+.preview-map {
+    flex: 1;
+    min-height: 400px;
+    border-radius: 0;
+}
+
+/* =========================
+   MAP PANEL (MISSING FIX)
+========================= */
+.dashboard-map-container {
+    flex: 1;
+    min-height: 0;
+    /* 🔥 CRITICAL */
+    position: relative;
+    display: flex;
+    overflow: hidden;
+}
+
+/* =========================
+   WEATHER OVERLAY (MAP)
+========================= */
+.weather-box {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    z-index: 999;
+    /* above map */
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-width: 180px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    font-size: 0.85rem;
+}
+
+/* AI Recommendations Box (same styling as weather-box) */
+#recommendations-box {
+    position: absolute;
+    top: 130px;
+    right: 15px;
+    z-index: 999;
+    /* above map */
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-width: 200px;
+    max-width: 280px;
+    max-height: 400px;
+    overflow-y: auto;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+    font-size: 0.85rem;
+}
+
+#recommendations-box h3 {
+    margin-bottom: 8px;
+    font-size: 0.95rem;
+    color: var(--primary);
+}
+
+.weather-box h4 {
+    margin-bottom: 6px;
+    font-size: 0.9rem;
+    color: var(--primary);
+}
+
+.weather-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.weather-temp {
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+.weather-desc {
+    font-size: 0.8rem;
+    color: #555;
+    text-transform: capitalize;
+}
+
+.weather-loading {
+    font-size: 0.8rem;
+    color: #777;
+}
+
+/* =========================
+   LEAFLET POPUPS
+========================= */
+.leaflet-popup-content-wrapper {
+    border-radius: 8px;
+    padding: 0;
+}
+
+.leaflet-popup-content {
+    margin: 10px;
+    font-weight: bold;
+}
+
+/* =========================
+   FOOTER
+========================= */
+.dashboard-footer {
+    text-align: center;
+    padding: 10px;
+    background: var(--white);
+    font-size: 0.8rem;
+    color: #888;
+    border-top: 1px solid #eee;
+}
+
+/* =========================
+   PROFILE / FORMS (OTHER PAGES)
+========================= */
+.profile-container {
+    display: flex;
+    justify-content: center;
+    padding: 40px;
+}
+
+.form-row {
+    margin-bottom: 15px;
+}
+
+.form-row label {
+    display: block;
+    margin-bottom: 5px;
+    font-weight: bold;
+}
+
+.form-row input,
+.form-row select,
+.form-row textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.submit-btn {
+    width: 100%;
+    padding: 12px;
+    background: var(--primary);
+    color: white;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    margin-top: 10px;
+}
+
+/* =========================
+   PROFILE PAGE – HORIZONTAL LAYOUT
+========================= */
+
+.profile-container {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 30px;
+}
+
+/* Card width optimized for horizontal layout */
+.profile-container .card {
+    width: 100%;
+    max-width: 1200px;
+}
+
+/* Main horizontal form wrapper */
+.horizontal-form {
+    width: 100%;
+}
+
+/* Two-column grid */
+.form-columns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 30px;
+}
+
+/* Individual column */
+.form-column {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+}
+
+/* Headings */
+.form-column h2 {
+    margin-bottom: 5px;
+    color: var(--primary);
+}
+
+.blockchain-note,
+.hint-text {
+    font-size: 0.85rem;
+    color: #666;
+    margin-bottom: 15px;
+}
+
+/* Override form-row spacing slightly for compactness */
+.form-row {
+    margin-bottom: 12px;
+}
+
+/* Range inputs alignment */
+.form-row input[type="range"] {
+    padding: 0;
+}
+
+/* Button row */
+.form-actions {
+    margin-top: 20px;
+    text-align: center;
+}
+
+/* Button width override (not full width) */
+.form-actions .submit-btn {
+    width: 300px;
+    max-width: 100%;
+}
+
+.sos-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 9999;
+}
+
+.sos-modal.hidden {
+    display: none;
+}
+
+.sos-box {
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    width: 280px;
+    text-align: center;
+}
+
+.sos-box h3 {
+    margin-bottom: 15px;
+}
+
+.sos-box button {
+    width: 100%;
+    margin: 6px 0;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #ff4757;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+.sos-box button.cancel {
+    background: #aaa;
+}
+
+/* =========================
+   RESPONSIVE FALLBACK
+========================= */
+@media (max-width: 900px) {
+    .form-columns {
+        grid-template-columns: 1fr;
+    }
+
+    .form-actions .submit-btn {
+        width: 100%;
+    }
+}

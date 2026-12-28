@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Danger Zone Manager | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<!-- =========================
+     HEADER
+========================= -->
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard</div>
+    <nav class="dashboard-nav">
+        <a href="/service/dashboard">Dashboard</a>
+        <a href="/service/logout">Logout</a>
+    </nav>
+</header>
+
+<!-- =========================
+     MAIN LAYOUT
+========================= -->
+<div class="dashboard-layout">
+
+    <!-- ===== LEFT PANEL ===== -->
+    <aside class="dashboard-sidebar">
+
+        <section class="card">
+            <h3>⚠️ Add Nearby Danger Zone</h3>
+
+            <label>Risk Type</label>
+            <select id="risk-type">
+                <option value="HIGH_CRIME">High Crime</option>
+                <option value="POOR_LIGHTING">Poor Lighting</option>
+                <option value="ISOLATED_AREA">Isolated Area</option>
+                <option value="CROWD_RISK">Crowd Risk</option>
+                <option value="CONSTRUCTION">Construction Hazard</option>
+            </select>
+
+            <label>Impact Radius</label>
+            <select id="risk-radius">
+                <option value="500">500 meters</option>
+                <option value="1000">1 km</option>
+                <option value="1500">1.5 km</option>
+                <option value="2000">2 km</option>
+                <option value="5000">5 km</option>
+            </select>
+
+            <label>Visibility Until (Optional)</label>
+            <input 
+                type="datetime-local" 
+                id="until-datetime"
+                title="Leave empty for permanent zone"
+            />
+            <small style="color: #666;">Leave empty to make this a permanent zone</small>
+
+            <button id="add-zone-btn" class="primary-btn">
+                ➕ Set Danger Zone
+            </button>
+            <button id="save-zone-btn" class="primary-btn" disabled>
+                💾 Save Danger Zone
+            </button>
+
+        </section>
+
+        <section class="card">
+            <h3>📋 Reported Zones</h3>
+            <ul id="zone-list" class="simple-list">
+                <li>No zones reported yet</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <a href="/service/dashboard">⬅ Back to Dashboard</a>
+        </section>
+
+    </aside>
+
+    <!-- ===== MAP PANEL ===== -->
+    <main class="dashboard-main">
+
+        <!-- =========================
+             MAP CONTROLS (NEW)
+        ========================= -->
+        <section class="card map-control-card">
+            <div class="map-controls">
+                <input
+                    type="text"
+                    id="location-search"
+                    placeholder="Search location (area, landmark, city)"
+                />
+
+                <button id="search-btn">🔍 Search</button>
+                <button id="goto-area-btn">🧭 Go to My Area</button>
+                <button id="set-location-btn">📍 Set My Current Location</button>
+            </div>
+        </section>
+
+        <!-- MAP -->
+        <div id="zone-map" class="map-wrapper"></div>
+
+    </main>
+
+</div>
+
+<!-- =========================
+     SCRIPTS
+========================= -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/service/zone_editor.js') }}"></script>
+
+</body>
+</html>

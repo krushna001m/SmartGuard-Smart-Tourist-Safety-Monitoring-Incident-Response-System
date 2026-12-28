@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Danger Zones | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Base App Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* ===== STRICT HEIGHT CONTEXT (CRITICAL) ===== */
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background: #f4f6f9;
+        }
+
+        .dashboard-header {
+            flex-shrink: 0;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .zone-sidebar {
+            width: 360px;
+            background: #fff;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .zone-list {
+            flex: 1;                 /* ✅ REQUIRED */
+            overflow-y: auto;        /* ✅ REQUIRED */
+            padding: 15px;
+            background: #f8f9fa;
+            min-height: 0;
+        }
+
+        .zone-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .zone-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .zone-type {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #e74c3c;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .zone-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-approve { background: #27ae60; color: white; }
+        .btn-reject  { background: #e74c3c; color: white; }
+
+        /* ===== MAP ===== */
+        .dashboard-main {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+        }
+
+        #admin-map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 10px;
+        }
+
+        .map-overlay button {
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #777;
+            padding: 30px 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard – Admin</div>
+    <nav class="dashboard-nav">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="dashboard-layout">
+
+    <aside class="zone-sidebar">
+        <div class="sidebar-header">
+            <h3>⚠️ Pending Danger Zones</h3>
+            <p style="font-size:0.85rem;color:#666;">Click to review & approve</p>
+        </div>
+
+        <div id="zone-list" class="zone-list">
+            <div class="empty-state">Loading zones...</div>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <div class="map-overlay">
+            <button onclick="resetView()">Reset View</button>
+            <button onclick="fitAll()">Fit All</button>
+        </div>
+        <div id="admin-map"></div>
+    </main>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let map;
+let zoneLayers = {};
+
+document.addEventListener("DOMContentLoaded", () => {
+    initMap();
+    loadZones();
+});
+
+function initMap() {
+    map = L.map("admin-map").setView([18.5204, 73.8567], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+}
+
+async function loadZones() {
+    zoneLayers = {};
+    const list = document.getElementById("zone-list");
+    list.innerHTML = "";
+
+    const res = await fetch("/admin/api/zones");
+    const zones = await res.json();
+
+    if (!zones.length) {
+        list.innerHTML = `<div class="empty-state">No pending zones 🎉</div>`;
+        return;
+    }
+
+    zones.forEach(z => {
+        renderZone(z);
+    });
+}
+
+function renderZone(z) {
+    const list = document.getElementById("zone-list");
+
+    const card = document.createElement("div");
+    card.className = "zone-card";
+    card.id = `zone-${z.id}`;
+    card.addEventListener("click", () => focusZone(z.id));
+
+    card.innerHTML = `
+        <div class="zone-type">${formatRisk(z.risk)}</div>
+        <div style="font-size:0.85rem;"><strong>Requested by:</strong> ${z.service_name}</div>
+        <div style="font-size:0.85rem;"><strong>Radius:</strong> ${z.radius} m</div>
+        <div class="zone-actions">
+            <button class="action-btn btn-approve" onclick="event.stopPropagation(); approveZone(${z.id})">Approve</button>
+            <button class="action-btn btn-reject" onclick="event.stopPropagation(); removeZone(${z.id})">Reject</button>
+        </div>
+    `;
+
+    list.appendChild(card);
+
+    const circle = L.circle([z.lat, z.lng], {
+        radius: z.radius,
+        color: "#e74c3c",
+        dashArray: "6,6",
+        fillOpacity: 0.15
+    }).addTo(map);
+
+    zoneLayers[z.id] = circle;
+}
+
+function focusZone(id) {
+    const circle = zoneLayers[id];
+    if (!circle) return;
+    map.fitBounds(circle.getBounds().pad(0.5));
+    circle.setStyle({ color: "#3498db" });
+    setTimeout(() => {
+        circle.setStyle({ color: "#e74c3c" });
+    }, 800);
+}
+
+async function approveZone(id) {
+    await fetch(`/admin/api/approve-zone/${id}`, { method: "POST" });
+    await loadZones();           // ✅ RELOAD remaining zones
+    redrawMap();
+}
+
+async function removeZone(id) {
+    if (!confirm("Are you sure you want to reject this danger zone?")) return;
+    
+    try {
+        const res = await fetch(`/admin/api/reject-zone/${id}`, { method: "POST" });
+        if (!res.ok) {
+            throw new Error("Failed to reject zone");
+        }
+        await loadZones();       // ✅ RELOAD remaining zones
+        redrawMap();
+    } catch (err) {
+        alert("❌ Error rejecting zone: " + err.message);
+    }
+}
+
+function redrawMap() {
+    map.eachLayer(l => l instanceof L.Circle && map.removeLayer(l));
+    Object.values(zoneLayers).forEach(c => c.addTo(map));
+}
+
+function fitAll() {
+    const layers = Object.values(zoneLayers);
+    if (!layers.length) return;
+    map.fitBounds(L.featureGroup(layers).getBounds().pad(0.2));
+}
+
+function resetView() {
+    map.setView([18.5204, 73.8567], 13);
+}
+
+function formatRisk(risk) {
+    return risk.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
+</script>
+
+</body>
+</html>

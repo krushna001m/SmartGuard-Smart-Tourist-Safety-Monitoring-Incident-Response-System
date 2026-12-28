@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>All Services | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Global Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_review_services.css') }}">
+</head>
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">
+        &#x1F6E1;&#xFE0F; SmartGuard
+        <span class="role-badge">ADMIN</span>
+    </div>
+    <nav class="dashboard-nav">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/logout" class="logout-btn">Logout</a>
+    </nav>
+</header>
+
+<main class="admin-dashboard-container">
+
+    <div class="page-header">
+        <h1>ðŸ“‹ Registered Services</h1>
+        <p>All approved service providers.</p>
+    </div>
+
+    <section class="card">
+
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Service Name</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="service-table">
+                    <!-- Filled by JS -->
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script>
+    window.SERVICE_MODE = "approved_only";
+</script>
+
+<script src="{{ url_for('static', filename='js/admin/admin_dashboard.js') }}"></script>
+</body>
+</html>

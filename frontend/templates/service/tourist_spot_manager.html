@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Tourist Spot Manager | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<!-- =========================
+     HEADER
+========================= -->
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard</div>
+    <nav class="dashboard-nav">
+        <a href="/service/dashboard">Dashboard</a>
+        <a href="/service/logout">Logout</a>
+    </nav>
+</header>
+
+<!-- =========================
+     MAIN LAYOUT
+========================= -->
+<div class="dashboard-layout">
+
+    <!-- ===== LEFT PANEL ===== -->
+    <aside class="dashboard-sidebar">
+
+        <section class="card">
+            <h3>⭐ Add Tourist Spot</h3>
+
+            <label>Spot Name</label>
+            <input 
+                type="text" 
+                id="spot-name" 
+                placeholder="e.g., Gateway of India, Taj Mahal"
+            />
+
+            <label>Description</label>
+            <textarea 
+                id="spot-description" 
+                placeholder="Describe the tourist spot, attractions, facilities..."
+                rows="3"
+            ></textarea>
+
+            <label>Spot Type</label>
+            <select id="spot-type">
+                <option value="LANDMARK">🏛️ Landmark</option>
+                <option value="MUSEUM">🏛️ Museum</option>
+                <option value="PARK">🌳 Park/Garden</option>
+                <option value="TEMPLE">🕉️ Temple</option>
+                <option value="BEACH">🏖️ Beach</option>
+                <option value="RESTAURANT">🍽️ Restaurant</option>
+                <option value="HOTEL">🏨 Hotel</option>
+                <option value="SHOPPING">🛍️ Shopping Center</option>
+                <option value="ENTERTAINMENT">🎭 Entertainment</option>
+                <option value="OTHER">📍 Other</option>
+            </select>
+
+            <div id="spot-type-preview" style="text-align: center; padding: 12px; margin: 10px 0; display: none;">
+                <div id="spot-icon-display" style="font-size: 48px; margin-bottom: 8px;"></div>
+                <p id="spot-type-label" style="margin: 0; font-weight: bold; color: #2c3e50;"></p>
+            </div>
+
+            <button id="add-spot-btn" class="primary-btn">
+                ➕ Set Tourist Spot
+            </button>
+            <button id="save-spot-btn" class="primary-btn" disabled>
+                💾 Save Tourist Spot
+            </button>
+
+        </section>
+
+        <section class="card">
+            <h3>📋 Reported Spots</h3>
+            <ul id="spot-list" class="simple-list">
+                <li>No spots reported yet</li>
+            </ul>
+        </section>
+
+        <section class="card">
+            <a href="/service/dashboard">⬅ Back to Dashboard</a>
+        </section>
+
+    </aside>
+
+    <!-- ===== MAP PANEL ===== -->
+    <main class="dashboard-main">
+
+        <!-- =========================
+             MAP CONTROLS
+        ========================= -->
+        <section class="card map-control-card">
+            <div class="map-controls">
+                <input
+                    type="text"
+                    id="location-search"
+                    placeholder="Search location (area, landmark, city)"
+                />
+
+                <button id="search-btn">🔍 Search</button>
+                <button id="goto-area-btn">🧭 Go to My Area</button>
+                <button id="set-location-btn">📍 Set My Current Location</button>
+            </div>
+        </section>
+
+        <!-- MAP -->
+        <div id="spot-map" class="map-wrapper"></div>
+
+    </main>
+
+</div>
+
+<!-- =========================
+     SCRIPTS
+========================= -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/service/spot_editor.js') }}"></script>
+
+</body>
+</html>

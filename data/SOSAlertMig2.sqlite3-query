@@ -1,0 +1,6 @@
+-- database: ./tourist_db.sqlite
+
+SELECT * FROM service;
+
+ALTER TABLE sos_alerts 
+ADD COLUMN emergency_type VARCHAR(50);

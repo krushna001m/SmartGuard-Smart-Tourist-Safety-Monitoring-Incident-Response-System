@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Profile | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard</div>
+    <nav class="dashboard-nav">
+        <a href="{{ url_for('service_dashboard.service_dashboard_page') }}">
+            Back to Dashboard
+        </a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+
+<div class="profile-container">
+    <form id="service-profile-form" class="card">
+
+        <h2>🏷️ Service Profile (For AI Recommendations)</h2>
+        <p class="hint-text">
+            These details help the AI recommend your service to the right tourists.
+        </p>
+
+        <div class="form-row">
+            <label>Activity Type</label>
+            <select id="activity_type">
+                <option value="">Select</option>
+                <option value="cultural">Cultural</option>
+                <option value="adventure">Adventure</option>
+                <option value="nature">Nature</option>
+                <option value="leisure">Leisure</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label>Food Type (if applicable)</label>
+            <select id="food_type">
+                <option value="na">Not Applicable</option>
+                <option value="veg">Vegetarian</option>
+                <option value="non-veg">Non-Vegetarian</option>
+                <option value="cafe">Cafe / Snacks</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label>Budget Level (Low → High)</label>
+            <input type="range" id="budget_level" min="1" max="5" value="3">
+        </div>
+
+        <div class="form-row">
+            <label>Expected Crowd Level (Low → High)</label>
+            <input type="range" id="crowd_level" min="1" max="5" value="3">
+        </div>
+
+        <div class="form-row">
+            <label>Mobility Support</label>
+            <select id="mobility_support">
+                <option value="yes">Wheelchair Friendly</option>
+                <option value="limited">Limited Support</option>
+                <option value="no">Not Accessible</option>
+            </select>
+        </div>
+
+        <div class="form-row">
+            <label>Safety Notes (optional)</label>
+            <textarea id="safety_notes" rows="3"
+                placeholder="e.g., CCTV available, staff trained for emergencies"></textarea>
+        </div>
+
+        <button type="submit" class="submit-btn">
+            Save Service Profile
+        </button>
+
+    </form>
+</div>
+
+<script src="{{ url_for('static', filename='js/service/service_profile.js') }}"></script>
+
+</body>
+</html>

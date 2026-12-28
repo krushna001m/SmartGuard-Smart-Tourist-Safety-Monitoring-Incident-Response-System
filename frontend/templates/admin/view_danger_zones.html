@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Active Danger Zones | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Base Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* ===== FIX: STRICT HEIGHT CONTEXT ===== */
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            overflow: hidden; /* Prevents body scroll */
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background: #f4f6f9;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            flex: 1; /* Takes remaining height after header */
+            min-height: 0; /* Critical: Allows flex children to shrink */
+            width: 100%;
+        }
+
+        /* ===== SIDEBAR ===== */
+
+        .zone-sidebar {
+            width: 360px;
+            background: #fff;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            min-height: 0; /* Critical: Allows sidebar to shrink */
+            z-index: 10; /* Keeps sidebar above map if overlapping on small screens */
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0; /* Ensures header stays fixed size */
+        }
+
+        .zone-list {
+            flex: 1; /* Takes remaining height of sidebar */
+            padding: 15px;
+            background: #f8f9fa;
+            overflow-y: auto; /* Scrollable area */
+            min-height: 0; /* Critical: Allows list to shrink and trigger scroll */
+        }
+
+        .zone-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+            flex-shrink: 0; /* Ensures card doesn't get squashed */
+        }
+
+        .zone-card:hover,
+        .zone-card.active {
+            border-color: #e74c3c;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .zone-type {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #e74c3c;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .zone-status {
+            font-size: 0.75rem;
+            color: #27ae60;
+            font-weight: bold;
+            margin-top: 6px;
+        }
+
+        /* ===== MAP ===== */
+        .dashboard-main {
+            flex: 1;
+            position: relative;
+            min-height: 0; /* Critical: Ensures map container fills remaining space */
+        }
+
+        #admin-map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #777;
+            padding: 30px 10px;
+        }
+        
+        /* Header Fix */
+        .dashboard-header {
+            flex-shrink: 0; /* Prevents header from shrinking */
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard – Admin</div>
+    <nav class="dashboard-nav">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="dashboard-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="zone-sidebar">
+        <div class="sidebar-header">
+            <h3>🟢 Active Danger Zones</h3>
+            <p style="font-size:0.85rem;color:#666;">
+                Approved zones currently affecting tourists
+            </p>
+        </div>
+
+        <div id="zone-list" class="zone-list">
+            <div class="empty-state">Loading zones...</div>
+        </div>
+    </aside>
+
+    <!-- MAP -->
+    <main class="dashboard-main">
+        <div id="admin-map"></div>
+    </main>
+
+</div>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let map;
+const zoneLayers = {};
+
+document.addEventListener("DOMContentLoaded", () => {
+    initMap();
+    loadZones();
+});
+
+function initMap() {
+    map = L.map("admin-map").setView([18.5204, 73.8567], 13);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "&copy; OpenStreetMap contributors"
+    }).addTo(map);
+}
+
+async function loadZones() {
+    const list = document.getElementById("zone-list");
+    list.innerHTML = "";
+
+    try {
+        const res = await fetch("/admin/api/zones/approved");
+        const zones = await res.json();
+
+        if (!zones.length) {
+            list.innerHTML = `<div class="empty-state">No active danger zones 🎉</div>`;
+            return;
+        }
+
+        zones.forEach(z => {
+            addZoneCard(z);
+            addZoneMap(z);
+        });
+
+        fitAll();
+    } catch (e) {
+        console.error("Failed to load zones", e);
+        list.innerHTML = `<div class="empty-state">Error loading zones.</div>`;
+    }
+}
+
+function addZoneMap(z) {
+    const circle = L.circle([z.lat, z.lng], {
+        radius: z.radius,
+        color: "#e74c3c",
+        fillOpacity: 0.25
+    }).addTo(map);
+
+    circle.bindPopup(`⚠️ ${formatRisk(z.risk)}<br>Status: Active`);
+    zoneLayers[z.id] = circle;
+}
+
+function addZoneCard(z) {
+    const list = document.getElementById("zone-list");
+    const card = document.createElement("div");
+    card.className = "zone-card";
+    card.id = `zone-${z.id}`;
+
+    card.innerHTML = `
+        <div class="zone-type">${formatRisk(z.risk)}</div>
+
+        <div style="font-size:0.85rem; color:#444; margin-bottom:6px;">
+            <strong>Requested by:</strong> ${z.requested_by || "System"}
+        </div>
+
+
+        <div style="font-size:0.85rem; color:#555;">
+            <strong>Radius:</strong> ${z.radius} m
+        </div>
+
+        <div class="zone-status">✔ Approved & Active</div>
+    `;
+
+    card.addEventListener("mouseenter", () => highlight(z.id, true));
+    card.addEventListener("mouseleave", () => highlight(z.id, false));
+    card.addEventListener("click", () => map.flyTo([z.lat, z.lng], 15));
+
+    list.appendChild(card);
+}
+
+function highlight(id, on) {
+    const layer = zoneLayers[id];
+    if (!layer) return;
+
+    layer.setStyle({
+        weight: on ? 5 : 2,
+        fillOpacity: on ? 0.35 : 0.25
+    });
+}
+
+function fitAll() {
+    const layers = Object.values(zoneLayers);
+    if (!layers.length) return;
+
+    const group = L.featureGroup(layers);
+    map.fitBounds(group.getBounds().pad(0.2));
+}
+
+function formatRisk(risk) {
+    if(!risk) return "Unknown Risk";
+    return risk.replace(/_/g, " ")
+               .toLowerCase()
+               .replace(/\b\w/g, c => c.toUpperCase());
+}
+</script>
+
+</body>
+</html>

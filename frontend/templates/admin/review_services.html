@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Services | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Global Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Page Specific -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_review_services.css') }}">
+</head>
+<body>
+
+<!-- =========================
+     HEADER
+========================= -->
+<header class="dashboard-header">
+    <div class="logo">
+        &#x1F6E1;&#xFE0F; SmartGuard
+        <span class="role-badge">ADMIN</span>
+    </div>
+    <nav class="dashboard-nav">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/logout" class="logout-btn">Logout</a>
+    </nav>
+</header>
+
+<!-- =========================
+     MAIN CONTENT
+========================= -->
+<main class="admin-dashboard-container">
+
+    <div class="page-header">
+        <h1>&#x1F3E8; Review Services</h1>
+        <p>Approve or manage registered service providers.</p>
+    </div>
+
+    <section class="card">
+
+        <!-- Toolbar -->
+        <div class="table-toolbar">
+            <input
+                type="text"
+                id="service-search"
+                class="search-input"
+                placeholder="Search services..."
+            >
+            <select id="service-status-filter" class="search-input">
+                <option value="ALL">All Status</option>
+                <option value="PENDING">Pending</option>
+                <option value="APPROVED">Approved</option>
+                <option value="REJECTED">Rejected</option>
+            </select>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Service Name</th>
+                        <th>Type</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="service-table">
+                    <!-- Filled by admin_dashboard.js -->
+                </tbody>
+            </table>
+        </div>
+
+    </section>
+
+</main>
+
+<script src="{{ url_for('static', filename='js/admin/admin_dashboard.js') }}"></script>
+</body>
+</html>

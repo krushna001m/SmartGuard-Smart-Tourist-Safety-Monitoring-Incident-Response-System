@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Location | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<!-- =========================
+     HEADER
+========================= -->
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard</div>
+    <nav class="dashboard-nav">
+        <a href="/service/dashboard">Dashboard</a>
+        <a href="/service/logout">Logout</a>
+    </nav>
+</header>
+
+<!-- =========================
+     MAIN LAYOUT
+========================= -->
+<div class="dashboard-layout">
+
+    <!-- ===== LEFT PANEL ===== -->
+    <aside class="dashboard-sidebar">
+
+        <section class="card">
+            <h3>📍 Service Location</h3>
+            <p class="hint-text">
+                Search, navigate to your area, or click on the map to set or update your service location.
+            </p>
+
+            <!-- =========================
+                 LOCATION CONTROLS (NEW)
+            ========================= -->
+            <div class="map-controls">
+                <input
+                    type="text"
+                    id="location-search"
+                    placeholder="Search location (area, city, landmark)"
+                />
+
+                <button id="search-btn">🔍 Search</button>
+                <button id="goto-area-btn">🧭 Go to My Area</button>
+                <button id="set-location-btn">📍 Set My Current Location</button>
+            </div>
+
+            <!-- =========================
+                 LOCATION INFO
+            ========================= -->
+            <div class="location-info">
+                <p><strong>Latitude:</strong> <span id="lat-value">Not set</span></p>
+                <p><strong>Longitude:</strong> <span id="lng-value">Not set</span></p>
+            </div>
+
+            <button id="save-location-btn" class="primary-btn" disabled>
+                💾 Save Location
+            </button>
+        </section>
+
+        <section class="card">
+            <a href="/service/dashboard">⬅ Back to Dashboard</a>
+        </section>
+
+    </aside>
+
+    <!-- ===== MAP PANEL ===== -->
+    <main class="dashboard-main">
+        <div id="service-map" class="map-wrapper"></div>
+    </main>
+
+</div>
+
+<!-- =========================
+     SCRIPTS
+========================= -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="{{ url_for('static', filename='js/service/service_map.js') }}"></script>
+
+</body>
+</html>

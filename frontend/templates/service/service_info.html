@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Info | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard</div>
+    <nav class="dashboard-nav">
+        <a href="/service/dashboard">Dashboard</a>
+        <a href="/service/logout" onclick="serviceLogout()">Logout</a>
+    </nav>
+</header>
+
+<div class="profile-container">
+
+<form id="service-info-form" class="card horizontal-form">
+    <h2>🏢 Service Information</h2>
+    <p class="hint-text">This information is visible to the system and used for safety & AI logic.</p>
+
+    <div class="form-row">
+        <label>Service Name</label>
+        <input type="text" id="name" required>
+    </div>
+
+    <div class="form-row">
+        <label>Email (cannot be changed)</label>
+        <input type="email" id="email" readonly>
+    </div>
+
+    <div class="form-row">
+        <label>Service Type</label>
+        <input type="text" id="service-type" readonly>
+    </div>
+
+    <div class="form-row">
+        <label>Opening Time</label>
+        <input type="time" id="opening-time" required>
+    </div>
+
+    <div class="form-row">
+        <label>Closing Time</label>
+        <input type="time" id="closing-time" required>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="submit-btn">Update Profile</button>
+    </div>
+</form>
+
+<form id="password-form" class="card horizontal-form" style="margin-top: 20px;">
+    <h2>🔐 Change Password</h2>
+    <p class="hint-text">Update your password to keep your account secure</p>
+
+    <div class="form-row">
+        <label>Current Password</label>
+        <input type="password" id="current-password" required>
+    </div>
+
+    <div class="form-row">
+        <label>New Password</label>
+        <input type="password" id="new-password" required>
+    </div>
+
+    <div class="form-row">
+        <label>Confirm New Password</label>
+        <input type="password" id="confirm-new-password" required>
+    </div>
+
+    <div class="form-actions">
+        <button type="submit" class="submit-btn">Update Password</button>
+    </div>
+</form>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/service/service_info.js') }}"></script>
+
+<script>
+/* =========================
+   LOAD SERVICE INFO
+========================= */
+fetch("/service/api/info")
+    .then(res => {
+        if (!res.ok) {
+            throw new Error(`HTTP error! status: ${res.status}`);
+        }
+        return res.json();
+    })
+    .then(data => {
+        console.log("Received data:", data);
+        
+        // Load data if we have the expected fields
+        if (data.name !== undefined && data.email !== undefined) {
+            document.getElementById("name").value = data.name || "";
+            document.getElementById("email").value = data.email || "";
+            document.getElementById("service-type").value = data.service_type || data.category || "";
+            document.getElementById("opening-time").value = data.opening_time || "";
+            document.getElementById("closing-time").value = data.closing_time || "";
+            console.log("Form loaded successfully");
+        } else {
+            console.error("Missing required fields in response:", data);
+        }
+    })
+    .catch(err => {
+        console.error("Fetch error:", err);
+        alert("Error loading service information: " + err.message);
+    });
+
+/* =========================
+   UPDATE SERVICE PROFILE
+========================= */
+document.getElementById("service-info-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const payload = {
+        name: document.getElementById("name").value,
+        opening_time: document.getElementById("opening-time").value,
+        closing_time: document.getElementById("closing-time").value
+    };
+
+    fetch("/service/update-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Service profile updated successfully ✔");
+            window.location.reload();
+        } else {
+            alert("Error: " + (data.message || "Failed to update profile"));
+        }
+    })
+    .catch(err => {
+        console.error("Error:", err);
+        alert("An error occurred while updating profile");
+    });
+});
+
+/* =========================
+   CHANGE PASSWORD
+========================= */
+document.getElementById("password-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const currentPassword = document.getElementById("current-password").value;
+    const newPassword = document.getElementById("new-password").value;
+    const confirmPassword = document.getElementById("confirm-new-password").value;
+
+    // Validation
+    if (newPassword !== confirmPassword) {
+        alert("New passwords do not match");
+        return;
+    }
+
+    if (newPassword.length < 6) {
+        alert("New password must be at least 6 characters long");
+        return;
+    }
+
+    const payload = {
+        current_password: currentPassword,
+        new_password: newPassword
+    };
+
+    fetch("/service/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            alert("Password updated successfully ✔");
+            // Clear password fields
+            document.getElementById("current-password").value = "";
+            document.getElementById("new-password").value = "";
+            document.getElementById("confirm-new-password").value = "";
+        } else {
+            alert("Error: " + (data.message || "Failed to update password"));
+        }
+    })
+    .catch(err => {
+        console.error("Error:", err);
+        alert("An error occurred while updating password");
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Details | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Feedback CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        .service-details-container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .service-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #ecf0f1;
+        }
+
+        .service-title {
+            margin: 0;
+        }
+
+        .back-btn {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .back-btn:hover {
+            background: #2980b9;
+        }
+
+        .service-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        .service-info-item {
+            padding: 10px;
+        }
+
+        .service-info-label {
+            color: #7f8c8d;
+            font-size: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .service-info-value {
+            color: #2c3e50;
+            font-size: 16px;
+            font-weight: 600;
+            margin-top: 5px;
+        }
+
+        .rate-button-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .rate-button {
+            background: #f39c12;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .rate-button:hover {
+            background: #e67e22;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .feedbacks-section {
+            margin-top: 30px;
+        }
+
+        .feedbacks-section h3 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 10px;
+        }
+
+        @media (max-width: 600px) {
+            .service-details-container {
+                margin: 10px;
+                padding: 15px;
+            }
+
+            .service-info {
+                grid-template-columns: 1fr;
+            }
+
+            .service-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .back-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- =========================
+     HEADER / NAVBAR
+========================= -->
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard</div>
+    <nav class="dashboard-nav">
+        <a href="{{ url_for('userinfo.userinfo_page') }}">
+            <i class="fa fa-user"></i> Account Info
+        </a>
+        <a href="{{ url_for('auth.profile') }}">
+            <i class="fa fa-heartbeat"></i> Preferences
+        </a>
+        <a href="/logout">
+            <i class="fa fa-sign-out-alt"></i> Logout
+        </a>
+    </nav>
+</header>
+
+<!-- =========================
+     SERVICE DETAILS CONTAINER
+========================= -->
+<div class="service-details-container">
+    <div class="service-header">
+        <h1 class="service-title" id="service-name">Service Name</h1>
+        <a href="javascript:history.back();" class="back-btn">← Back to Map</a>
+    </div>
+
+    <div class="service-info">
+        <div class="service-info-item">
+            <div class="service-info-label">Service Type</div>
+            <div class="service-info-value" id="service-type">-</div>
+        </div>
+        <div class="service-info-item">
+            <div class="service-info-label">Status</div>
+            <div class="service-info-value" id="service-status">Verified</div>
+        </div>
+        <div class="service-info-item">
+            <div class="service-info-label">Location</div>
+            <div class="service-info-value" id="service-location">-</div>
+        </div>
+        <div class="service-info-item">
+            <div class="service-info-label">Added On</div>
+            <div class="service-info-value" id="service-date">-</div>
+        </div>
+    </div>
+
+    <!-- Rate Button -->
+    <div class="rate-button-container">
+        <button class="rate-button" onclick="openFeedbackModalFromDetails()">
+            ⭐ Rate This Service
+        </button>
+    </div>
+
+    <!-- Feedbacks Section -->
+    <div class="feedbacks-section">
+        <h3>💬 Customer Feedback</h3>
+        <div id="feedbacks-container">
+            <p>Loading feedbacks...</p>
+        </div>
+    </div>
+</div>
+
+<!-- =========================
+     FOOTER
+========================= -->
+<footer class="dashboard-footer">
+    <p>© 2026 Smart Tourist Safety System | AI • Blockchain • Geo-Safety</p>
+</footer>
+
+<!-- =========================
+     SCRIPTS
+========================= -->
+<script src="{{ url_for('static', filename='js/feedback.js') }}"></script>
+
+<script>
+    // Get service ID from URL parameters
+    const urlParams = new URLSearchParams(window.location.search);
+    const serviceId = urlParams.get('id');
+    const serviceName = urlParams.get('name') || 'Service';
+
+    // Initialize page
+    document.getElementById('service-name').textContent = serviceName;
+    document.getElementById('service-type').textContent = urlParams.get('type') || '-';
+    document.getElementById('service-location').textContent = urlParams.get('location') || '-';
+
+    // Load feedbacks for the service
+    if (serviceId) {
+        displayServiceFeedbacks(serviceId, 'feedbacks-container');
+    }
+
+    // Open feedback modal from the Rate button
+    function openFeedbackModalFromDetails() {
+        openFeedbackModal(parseInt(serviceId), serviceName);
+    }
+</script>
+
+</body>
+</html>

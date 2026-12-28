@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Service Signup | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        :root {
+            --primary-color: #0056b3;
+            --secondary-color: #00a8cc;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(
+                135deg,
+                rgba(0,86,179,0.9),
+                rgba(0,168,204,0.85)
+            );
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header.dashboard-header {
+            background: white;
+            padding: 15px 5%;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        header .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+
+        .auth-container {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            text-align: center;
+        }
+
+        .auth-card input,
+        .auth-card select {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        .primary-btn {
+            width: 100%;
+            padding: 12px;
+            background: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+
+        .auth-card h2 {
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+
+        .auth-card .subtitle {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+
+        .primary-btn:hover {
+            background: #0094b5;
+        }
+
+        .switch-link {
+            margin-top: 20px;
+            font-size: 0.85rem;
+        }
+
+        .switch-link a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard</div>
+</header>
+
+<div class="auth-container">
+    <div class="card auth-card">
+        <h2>Service Provider Signup</h2>
+        <p class="subtitle">Register your service to help keep tourists safe</p>
+
+        <form id="service-signup-form">
+            <input type="text" id="serviceName" placeholder="Service Name" required>
+            <input type="email" id="email" placeholder="Business Email" required>
+            <input type="password" id="password" placeholder="Password" required pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).{8,}" title="Password must be at least 8 characters and include: uppercase, lowercase, number, and special character" />
+            <!-- Category -->
+            <select id="service_category">
+                <option value="NON_EMERGENCY">Non-Emergency Service</option>
+                <option value="EMERGENCY">Emergency Service</option>
+            </select>
+
+            <!-- Emergency Type -->
+            <div id="emergency-type-box" style="display:none;">
+                <label>Emergency Type</label>
+                <select id="emergency_type">
+                    <option value="">Select Service Type</option>
+                        <option value="AMBULANCE_108">Ambulance Service (Medical)</option>
+                        <option value="HOSPITAL">Hospital(Medical)</option>
+                        <option value="DISASTER_AUTH">Disaster Management Authority</option>
+                        <option value="POLICE">Police Department</option>
+                        <option value="TOURIST_POLICE">Tourist Police Service</option>
+                        <option value="FIRE_RESCUE">Fire & Rescue Department</option>
+                        <option value="TRAFFIC_CTRL">Traffic Control Room</option>
+                        <option value="MUNICIPAL">Municipal Corporation</option>
+                        <option value="TRANSLATION">Tourist Translation Service</option>
+                        <option value="EMBASSY">Embassy / Consulate</option>
+                        <option value="CENTRAL_112">Central Emergency Control Room</option>
+                </select>
+            </div>
+
+            <!-- Normal Service Type -->
+            <div id="normal-service-box">
+                <select id="serviceType">
+                    <option value="">Select Service Type</option>
+                    <option value="HOTEL">Hotel</option>
+                    <option value="RESTAURANT">Restaurant</option>
+                    <option value="MUSEUM">Museum</option>
+                    <option value="EVENT">Event</option>
+                    <option value="ACTIVITY">Activity</option>
+                </select>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Create Account
+            </button>
+        </form>
+
+        <p>
+            Already registered?
+            <a href="/service/login">Login here</a>
+        </p>
+    </div>
+</div>
+
+<script src="{{ url_for('static', filename='js/service/service_auth.js') }}"></script>
+
+<!-- 🔥 TOGGLE LOGIC -->
+<script>
+    const categorySelect = document.getElementById("service_category");
+    const emergencyBox = document.getElementById("emergency-type-box");
+    const normalBox = document.getElementById("normal-service-box");
+
+    categorySelect.addEventListener("change", () => {
+        if (categorySelect.value === "EMERGENCY") {
+            emergencyBox.style.display = "block";
+            normalBox.style.display = "none";
+        } else {
+            emergencyBox.style.display = "none";
+            normalBox.style.display = "block";
+        }
+    });
+</script>
+
+</body>
+</html>

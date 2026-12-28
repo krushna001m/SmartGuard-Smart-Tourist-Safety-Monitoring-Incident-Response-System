@@ -1,0 +1,19 @@
+-- database: ../../../data/tourist_db.sqlite
+
+SELECT * FROM reported_danger_zones;
+
+CREATE TABLE reported_tourist_spots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    service_id INTEGER NOT NULL,
+    name VARCHAR(100) NOT NULL,
+    description TEXT,
+    latitude FLOAT NOT NULL,
+    longitude FLOAT NOT NULL,
+    radius INTEGER NOT NULL,
+    spot_type VARCHAR(50) NOT NULL,
+    approved BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (service_id) REFERENCES service_profile(id) ON DELETE CASCADE
+);
+
+ALTER TABLE reported_tourist_spots DROP COLUMN radius;

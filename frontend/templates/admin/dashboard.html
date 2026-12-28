@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Dashboard | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Global Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Admin Dashboard Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/admin_dashboard.css') }}">
+</head>
+<body>
+
+<!-- =========================
+     HEADER
+========================= -->
+<header class="dashboard-header">
+    <div class="logo">
+        🛡️ SmartGuard
+        <span class="role-badge">ADMIN</span>
+    </div>
+
+    <nav class="dashboard-nav">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/alerts">🚨 Alerts</a>
+        <a href="/admin/logout" class="logout-btn">Logout</a>
+    </nav>
+</header>
+
+<!-- =========================
+     MAIN CONTENT
+========================= -->
+<main class="admin-dashboard-container">
+
+    <!-- KPI STATS -->
+    <section class="stats-grid">
+
+        <a href="/admin/view-services" class="stat-link">
+            <div class="stat-card success">
+                <h3>Total Services</h3>
+                <div class="stat-number">{{ total_services }}</div>
+                <span>Registered service providers</span>
+            </div>
+        </a>
+
+
+        <a href="/admin/review-danger-zones" class="stat-link">
+            <div class="stat-card warning">
+                <h3>Pending Approvals</h3>
+                <div class="stat-number">{{ pending_zones }}</div>
+                <span>Awaiting admin action</span>
+            </div>
+        </a>
+
+        <a href="/admin/review-tourist-spots" class="stat-link">
+            <div class="stat-card info">
+                <h3>Pending Spots</h3>
+                <div class="stat-number">{{ pending_spots }}</div>
+                <span>Tourist spots to review</span>
+            </div>
+        </a>
+
+        <a href="/admin/view-danger-zones" class="stat-link">
+            <div class="stat-card danger">
+                <h3>Active Danger Zones</h3>
+                <div class="stat-number">{{ active_danger_zones }}</div>
+                <span>Currently affecting tourists</span>
+            </div>
+        </a>
+
+    </section>
+
+
+    <!-- QUICK ACTIONS -->
+    <section class="card">
+        <h2>Quick Actions</h2>
+
+        <div class="quick-actions">
+            <a href="/admin/review-services" class="action-btn">
+                🏨 Review Services
+            </a>
+
+            <a href="/admin/review-danger-zones" class="action-btn danger">
+                ⚠️ Review Danger Zones
+            </a>
+
+            <a href="/admin/review-tourist-spots" class="action-btn">
+                ⭐ Review Tourist Spots
+            </a>
+        </div>
+    </section>
+
+</main>
+
+</body>
+</html>

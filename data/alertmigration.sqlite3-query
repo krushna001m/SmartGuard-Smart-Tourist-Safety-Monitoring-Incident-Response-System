@@ -1,0 +1,13 @@
+-- database: ./tourist_db.sqlite
+
+SELECT * FROM danger_zone;
+
+
+CREATE TABLE sos_alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tourist_id INTEGER NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    status VARCHAR(20) DEFAULT 'NEW'
+);

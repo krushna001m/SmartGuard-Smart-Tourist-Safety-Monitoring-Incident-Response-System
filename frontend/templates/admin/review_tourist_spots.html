@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Review Tourist Spots | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Leaflet -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <!-- Base App Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        /* ===== STRICT HEIGHT CONTEXT (CRITICAL) ===== */
+        html, body {
+            height: 100%;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            background: #f4f6f9;
+        }
+
+        .dashboard-header {
+            flex-shrink: 0;
+        }
+
+        .dashboard-layout {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .spot-sidebar {
+            width: 360px;
+            background: #fff;
+            border-right: 1px solid #ddd;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            flex-shrink: 0;
+        }
+
+        .spot-list {
+            flex: 1;                 /* ✅ REQUIRED */
+            overflow-y: auto;        /* ✅ REQUIRED */
+            padding: 15px;
+            background: #f8f9fa;
+            min-height: 0;
+        }
+
+        .spot-card {
+            background: white;
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .spot-card:hover {
+            border-color: #3498db;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .spot-name {
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 6px;
+            font-size: 0.95rem;
+        }
+
+        .spot-type {
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #3498db;
+            text-transform: uppercase;
+            margin-bottom: 6px;
+        }
+
+        .spot-service {
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 8px;
+        }
+
+        .spot-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-approve { background: #27ae60; color: white; }
+        .btn-reject  { background: #e74c3c; color: white; }
+
+        /* ===== MAP ===== */
+        .dashboard-main {
+            flex: 1;
+            position: relative;
+            min-height: 0;
+        }
+
+        #admin-map {
+            width: 100%;
+            height: 100%;
+        }
+
+        .map-overlay {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            z-index: 1000;
+            background: white;
+            padding: 8px;
+            border-radius: 6px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            display: flex;
+            gap: 10px;
+        }
+
+        .map-overlay button {
+            border: 1px solid #ccc;
+            padding: 5px 10px;
+            background: white;
+            cursor: pointer;
+            border-radius: 4px;
+            font-size: 0.8rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: #777;
+            padding: 30px 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard – Admin</div>
+    <nav class="dashboard-nav">
+        <a href="/admin/dashboard">Dashboard</a>
+        <a href="/admin/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="dashboard-layout">
+
+    <aside class="spot-sidebar">
+        <div class="sidebar-header">
+            <h3>⭐ Pending Tourist Spots</h3>
+            <p style="font-size:0.85rem;color:#666;">Click to review & approve</p>
+        </div>
+
+        <div id="spot-list" class="spot-list">
+            <div class="empty-state">Loading spots...</div>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+        <div class="map-overlay">
+            <button onclick="resetView()">Reset View</button>
+            <button onclick="fitAll()">Fit All</button>
+        </div>
+        <div id="admin-map"></div>
+    </main>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let map;
+let spotLayers = {};
+
+document.addEventListener("DOMContentLoaded", () => {
+    initMap();
+    loadSpots();
+});
+
+function initMap() {
+    map = L.map("admin-map").setView([18.5204, 73.8567], 13);
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(map);
+}
+
+async function loadSpots() {
+    spotLayers = {};
+    const list = document.getElementById("spot-list");
+    list.innerHTML = "";
+
+    const res = await fetch("/admin/api/spots");
+    const spots = await res.json();
+
+    if (!spots.length) {
+        list.innerHTML = `<div class="empty-state">No pending spots 🎉</div>`;
+        return;
+    }
+
+    spots.forEach(s => {
+        renderSpot(s);
+    });
+}
+
+function renderSpot(s) {
+    const list = document.getElementById("spot-list");
+
+    const card = document.createElement("div");
+    card.className = "spot-card";
+    card.id = `spot-${s.id}`;
+    card.addEventListener("click", () => focusSpot(s.id));
+
+    card.innerHTML = `
+        <div class="spot-name">⭐ ${s.name}</div>
+        <div class="spot-type">${formatSpotType(s.spot_type)}</div>
+        <div class="spot-service"><strong>Requested by:</strong> ${s.service_name}</div>
+        <div style="font-size:0.85rem;color:#666;margin-bottom:8px;"><strong>Description:</strong> ${s.description || 'N/A'}</div>
+        <div class="spot-actions">
+            <button class="action-btn btn-approve" onclick="event.stopPropagation(); approveSpot(${s.id})">Approve</button>
+            <button class="action-btn btn-reject" onclick="event.stopPropagation(); rejectSpot(${s.id})">Reject</button>
+        </div>
+    `;
+
+    list.appendChild(card);
+
+    const marker = L.marker([s.lat, s.lng], {
+        icon: getSpotIconAdmin(s.spot_type)
+    })
+    .bindPopup(`<strong>⭐ ${s.name}</strong><br>${formatSpotType(s.spot_type)}<br>By: ${s.service_name}`)
+    .addTo(map);
+
+    spotLayers[s.id] = marker;
+}
+
+function focusSpot(id) {
+    const marker = spotLayers[id];
+    if (!marker) return;
+    map.setView(marker.getLatLng(), 16);
+    marker.openPopup();
+}
+
+async function approveSpot(id) {
+    if (!confirm("Approve this tourist spot?")) return;
+    await fetch(`/admin/api/approve-spot/${id}`, { method: "POST" });
+    await loadSpots();
+    redrawMap();
+}
+
+async function rejectSpot(id) {
+    if (!confirm("Reject this tourist spot?")) return;
+    await fetch(`/admin/api/reject-spot/${id}`, { method: "POST" });
+    await loadSpots();
+    redrawMap();
+}
+
+function removeSpot(id) {
+    delete spotLayers[id];
+    document.getElementById(`spot-${id}`)?.remove();
+}
+
+function redrawMap() {
+    map.eachLayer(l => l instanceof L.Marker && map.removeLayer(l));
+    Object.values(spotLayers).forEach(m => m.addTo(map));
+}
+
+function fitAll() {
+    const layers = Object.values(spotLayers);
+    if (!layers.length) return;
+    map.fitBounds(L.featureGroup(layers).getBounds().pad(0.2));
+}
+
+function resetView() {
+    map.setView([18.5204, 73.8567], 13);
+}
+
+function formatSpotType(type) {
+    return type.replace(/_/g, " ").toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+}
+
+// Spot icon configuration (emoji based)
+const SPOT_ICON_CONFIG = {
+    "LANDMARK": { emoji: "🏛️" },
+    "MUSEUM": { emoji: "🏛️" },
+    "PARK": { emoji: "🌳" },
+    "TEMPLE": { emoji: "🕉️" },
+    "BEACH": { emoji: "🏖️" },
+    "RESTAURANT": { emoji: "🍽️" },
+    "HOTEL": { emoji: "🏨" },
+    "SHOPPING": { emoji: "🛍️" },
+    "ENTERTAINMENT": { emoji: "🎭" },
+    "OTHER": { emoji: "📍" }
+};
+
+function getSpotIconAdmin(spotType) {
+    const cfg = SPOT_ICON_CONFIG[spotType] || {
+        emoji: "📍"
+    };
+
+    return L.divIcon({
+        className: "spot-marker",
+        html: `
+            <div style="
+                font-size: 32px;
+                text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+                filter: drop-shadow(0 0 3px #f39c12);
+            ">
+                ${cfg.emoji}
+            </div>
+        `,
+        iconSize: [32, 32],
+        iconAnchor: [16, 16],
+        popupAnchor: [0, -16]
+    });
+}
+</script>
+
+</body>
+</html>

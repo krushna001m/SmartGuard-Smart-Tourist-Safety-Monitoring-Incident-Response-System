@@ -1,0 +1,18 @@
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+._.DS_Store
+.ipynb_checkpoints/
+
+# Local environment and generated data
+.env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.zip
+data/logs/*
+!data/logs/.gitkeep

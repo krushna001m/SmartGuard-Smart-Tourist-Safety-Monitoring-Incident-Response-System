@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | SmartGuard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <header class="dashboard-header">
+        <div class="logo">SmartGuard Profile</div>
+        <nav>
+            <a href="{{ url_for('main_module') }}">Back to Dashboard</a>
+        </nav>
+    </header>
+
+    <div class="profile-container">
+        <form id="profile-form" class="card">
+            <h2>Personal & Medical Information</h2>
+            <p class="blockchain-note">🔒 Data secured by Blockchain</p>
+
+            <div class="form-row">
+                <label>Blood Type:</label>
+                <select name="blood_type">
+                    <option value="">Select...</option>
+                    <option value="A+">A+</option>
+                    <option value="O+">O+</option>
+                    <option value="B+">B+</option>
+                    <option value="AB+">AB+</option>
+                    <option value="A-">A-</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Allergies:</label>
+                <textarea name="allergies" rows="3" placeholder="e.g., Peanuts, Penicillin"></textarea>
+            </div>
+
+            <div class="form-row">
+                <label>Emergency Contact:</label>
+                <input type="text" name="emergency_contact" placeholder="Name - Phone Number">
+            </div>
+
+            <div class="form-row">
+                <label>Medical Conditions:</label>
+                <input type="text" name="conditions" placeholder="e.g., Asthma, Diabetes">
+            </div>
+
+            <div class="form-row">
+                <label>Travel Preferences (for AI):</label>
+                <div class="checkbox-group">
+                    <label><input type="checkbox" name="prefs" value="adventure"> Adventure</label>
+                    <label><input type="checkbox" name="prefs" value="history"> History/Museums</label>
+                    <label><input type="checkbox" name="prefs" value="food"> Local Food</label>
+                    <label><input type="checkbox" name="prefs" value="nature"> Nature</label>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn">Save to Blockchain</button>
+        </form>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/tourist/tourist_auth.js') }}"></script>
+    <script>
+        document.getElementById('profile-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            alert('Profile updated! Data hash stored on Blockchain.');
+            window.location.href = "{{ url_for('main_module') }}";
+        });
+    </script>
+</body>
+</html>

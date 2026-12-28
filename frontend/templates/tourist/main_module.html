@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Main CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Feedback CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/feedback.css') }}">
+
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+</head>
+
+<body>
+
+<!-- =========================
+     HEADER / NAVBAR
+========================= -->
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard</div>
+    <nav class="dashboard-nav">
+        <a href="{{ url_for('userinfo.userinfo_page') }}">
+            <i class="fa fa-user"></i> Account Info
+        </a>
+        <a href="{{ url_for('auth.profile') }}">
+            <i class="fa fa-heartbeat"></i> Preferences
+        </a>
+        <a href="/logout">
+            <i class="fa fa-sign-out-alt"></i> Logout
+        </a>
+    </nav>
+
+</header>
+
+<!-- =========================
+     MAIN DASHBOARD LAYOUT
+========================= -->
+<div class="dashboard-layout">
+
+    <!-- ===== LEFT PANEL (Sidebar) ===== -->
+    <aside class="dashboard-sidebar">
+
+        <section class="card">
+            <h3>📍 Live Location</h3>
+            <div class="status-wrapper" style="margin-bottom: 10px;">
+                <!-- Geo-fence Status Badge -->
+                <span id="status-badge" class="status-indicator safe">SAFE</span>
+            </div>
+            <p id="location-text">Fetching location...</p>
+            <!-- Geo-fence Message -->
+            <p id="geo-fence-msg" style="font-size: 0.85rem; color: #666;">Checking zone integrity...</p>
+        </section>
+
+        <!-- 🛡️ Safest Nearby Services (Demo UI) -->
+        <section id="safe-services-box" class="card">
+            <h3>🛡️ Safest Nearby Services</h3>
+            <p style="margin: 6px 0 10px; font-size: 0.9rem; color: #666;">
+                Based on nearby risk zones
+            </p>
+            <ul id="safe-services-list" class="rec-list">
+                <li>
+                    <strong>City Pharmacy</strong> — 450m
+                    <span style="color:#2e7d32; font-weight:600;">(Very Safe)</span>
+                </li>
+                <li>
+                    <strong>Tourist Help Desk</strong> — 900m
+                    <span style="color:#2e7d32; font-weight:600;">(Safe)</span>
+                </li>
+                <li>
+                    <strong>Budget Hotel (Verified)</strong> — 1.2km
+                    <span style="color:#f9a825; font-weight:600;">(Moderate)</span>
+                </li>
+            </ul>
+        </section>
+
+        <section class="card emergency-card">
+            <h3>🚨 Emergency SOS</h3>
+            <div class="emergency-selector">
+                <label for="emergency-type-dropdown">Select Service Type:</label>
+                <select id="emergency-type-dropdown" class="emergency-dropdown">
+                    <option value="" disabled selected>Choose emergency service...</option>
+                    <option value="AMBULANCE_108">🚑 Ambulance Service (Medical)</option>
+                    <option value="HOSPITAL">🏥 Hospital (Medical)</option>
+                    <option value="DISASTER_AUTH">⚠️ Disaster Management Authority</option>
+                    <option value="POLICE_112">🚓 Police Department</option>
+                    <option value="TOURIST_POLICE">👮 Tourist Police Service</option>
+                    <option value="FIRE_RESCUE">🔥 Fire & Rescue Department</option>
+                    <option value="TRAFFIC_CTRL">🚦 Traffic Control Room</option>
+                    <option value="MUNICIPAL">🏛️ Municipal Corporation</option>
+                    <option value="TRANSLATION">🗣️ Tourist Translation Service</option>
+                    <option value="EMBASSY">🏢 Embassy / Consulate</option>
+                    <option value="CENTRAL_112">📞 Central Emergency Control Room</option>
+                </select>
+            </div>
+            <button id="sos-btn" class="sos-btn">
+                Click to Send SOS
+            </button>
+            <p class="sos-hint">
+                Select a service type and click SOS to alert authorities
+            </p>
+        </section>
+
+    </aside>
+
+    <!-- ===== MAP PANEL ===== -->
+    <main class="dashboard-map-container">
+
+        <!-- 🌦️ Weather Overlay -->
+        <div id="weather-box" class="weather-box">
+            <div class="weather-loading">Loading weather...</div>
+        </div>
+
+        <!-- 🤖 AI Recommendations -->
+        <section id="recommendations-box" class="card">
+            <h3>🤖 AI Recommendations</h3>
+            <ul id="rec-list" class="rec-list">
+                <li>Loading recommendations...</li>
+            </ul>
+        </section>
+
+        <!-- 🗺️ Map -->
+        <div id="dashboard-map" class="map-wrapper"></div>
+
+    </main>
+
+
+</div>
+
+<!-- =========================
+     FOOTER
+========================= -->
+<footer class="dashboard-footer">
+    <p>© 2026 Smart Tourist Safety System | AI • Blockchain • Geo-Safety</p>
+</footer>
+
+<!-- =========================
+     SCRIPTS
+========================= -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<!-- Project Scripts -->
+<script src="{{ url_for('static', filename='js/tourist/tourist_auth.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tourist/tourist_map.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tourist/tourist_sos.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tourist/tourist_ui.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tourist/tourist_backend.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tourist/tourist_recommendation.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tourist/tourist_location.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tourist/tourist_weather.js') }}"></script>
+<script src="{{ url_for('static', filename='js/feedback.js') }}"></script>
+<script src="{{ url_for('static', filename='js/tourist/tourist_bootstrap.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+-- database: ./tourist_db.sqlite
+
+SELECT * FROM service;
+ALTER TABLE service RENAME COLUMN approved TO approved_old;
+ALTER TABLE service ADD COLUMN approved INTEGER DEFAULT 0;
+UPDATE service SET approved = CASE
+    WHEN approved_old = 1 THEN 1
+    ELSE 0
+END;

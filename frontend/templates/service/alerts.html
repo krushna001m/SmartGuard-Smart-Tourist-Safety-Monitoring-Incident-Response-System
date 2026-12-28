@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Service Alerts | SmartGuard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">🛡️ SmartGuard SERVICE</div>
+    <nav class="dashboard-nav">
+        <a href="/service/dashboard">Dashboard</a>
+        <a href="/service/alerts">🚨 Alerts</a>
+        <a href="/service/logout">Logout</a>
+    </nav>
+</header>
+
+<main class="card">
+    <h2>🚨 Incoming Emergency Alerts</h2>
+
+    <table border="1" width="100%" id="alerts-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>User Name</th>
+                <th>Mobile</th>
+                <th>Emergency Contact</th>
+                <th>Emergency Type</th>
+                <th>Location</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+</main>
+
+<script src="/static/js/service/service_alerts.js"></script>
+</body>
+</html>

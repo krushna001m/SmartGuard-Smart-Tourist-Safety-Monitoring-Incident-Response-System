@@ -1,0 +1,5 @@
+-- database: ./tourist_db.sqlite
+
+SELECT * FROM service_location;
+ALTER TABLE service ADD COLUMN service_category VARCHAR(20) DEFAULT 'NON_EMERGENCY';
+ALTER TABLE service ADD COLUMN emergency_type VARCHAR(50);

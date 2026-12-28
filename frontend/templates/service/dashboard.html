@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Service Dashboard | SmartGuard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+
+<body>
+
+    <!-- =========================
+     HEADER
+========================= -->
+    <header class="dashboard-header">
+        <div class="logo">🛡️ SmartGuard</div>
+        <nav class="dashboard-nav">
+            <a href="/service/info">Service Info</a>
+            <a href="/service/dashboard">Dashboard</a>
+            <a href="/service/alerts" id="alerts-tab">🚨 Alerts</a>
+            <a href="/service/logout" onclick="serviceLogout()">Logout</a>
+        </nav>
+    </header>
+
+    <!-- =========================
+     MAIN CONTENT
+========================= -->
+    <div class="dashboard-layout">
+
+        <!-- ===== LEFT PANEL ===== -->
+        <aside class="dashboard-sidebar">
+
+            <section class="card">
+                <h3>🏢 Service Status</h3>
+                <p>
+                    Approval Status:
+                    <span id="approval-status" class="status-indicator pending">
+                        PENDING
+                    </span>
+                </p>
+                <p>
+                    📍 Location:
+                    <span id="service-location">
+                        <span id="service-longitude">--</span>, <span id="service-latitude">--</span>
+                    </span>
+                </p>
+                <p class="hint-text">
+                    Your service will be visible to tourists after admin approval.
+                </p>
+            </section>
+
+            <!-- ⚙️ MANAGE SERVICE - CARD GRID -->
+            <div class="manage-service-section">
+                <h3 class="section-title">⚙️ Manage Service</h3>
+
+                <a href="/service/location" class="action-card">
+                    <div class="action-icon">📍</div>
+                    <div class="action-content">
+                        <h4>Set / Update Location</h4>
+                        <p>Configure your service location on the map</p>
+                    </div>
+                </a>
+
+                <a href="/service/profile" class="action-card">
+                    <div class="action-icon">🧠</div>
+                    <div class="action-content">
+                        <h4>Service Preferences</h4>
+                        <p>AI-powered recommendations settings</p>
+                    </div>
+                </a>
+
+                <a href="/service/danger-zones" class="action-card">
+                    <div class="action-icon">⚠️</div>
+                    <div class="action-content">
+                        <h4>Danger Zones</h4>
+                        <p>Manage nearby danger zones</p>
+                    </div>
+                </a>
+
+                <a href="/service/tourist-spots" class="action-card">
+                    <div class="action-icon">⭐</div>
+                    <div class="action-content">
+                        <h4>Tourist Spots</h4>
+                        <p>Add and manage tourist attractions</p>
+                    </div>
+                </a>
+            </div>
+
+        </aside>
+
+        <!-- ===== RIGHT PANEL ===== -->
+        <main class="dashboard-main">
+
+            <!-- Welcome Hero Section -->
+            <section class="welcome-hero">
+                <div class="welcome-content">
+                    <h1 class="welcome-title">👋 Welcome, Service Provider!</h1>
+                    <p class="welcome-subtitle">
+                        Manage your service seamlessly and help tourists discover safe, amazing experiences.
+                    </p>
+                </div>
+            </section>
+
+            <!-- Safety Preview Section -->
+            <section class="map-preview-section">
+                <div class="map-header">
+                    <div class="map-title-group">
+                        <h2 class="map-title">🗺️ Safety Preview</h2>
+                        <p class="map-subtitle">
+                            This is how your service will appear on the tourist map once approved
+                        </p>
+                    </div>
+                    <div class="map-status-badge">
+                        <span class="badge-dot"></span>
+                        <span>Live Preview</span>
+                    </div>
+                </div>
+
+                <div id="preview-map" class="map-wrapper preview-map"></div>
+            </section>
+
+        </main>
+
+    </div>
+
+    <!-- =========================
+     SCRIPTS
+========================= -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='js/service/map_handler.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/service/service_dashboard.js') }}"></script>
+</body>
+
+</html>

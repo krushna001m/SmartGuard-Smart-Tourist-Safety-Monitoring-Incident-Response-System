@@ -1,0 +1,215 @@
+/* =========================
+   ADMIN DASHBOARD LAYOUT
+========================= */
+
+.dashboard-layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+    padding: 20px;
+    background: #f0f2f5;
+    min-height: calc(100vh - 70px);
+}
+
+/* =========================
+   HEADER ENHANCEMENTS
+========================= */
+
+.role-badge {
+    background: #ff6b6b;
+    color: white;
+    font-size: 0.7rem;
+    padding: 4px 10px;
+    border-radius: 14px;
+    margin-left: 8px;
+    font-weight: bold;
+}
+
+.logout-btn {
+    background: #ff6b6b;
+    color: white !important;
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-weight: bold;
+}
+
+.logout-btn:hover {
+    background: #e14c4c;
+}
+
+/* =========================
+   SIDEBAR
+========================= */
+
+.dashboard-sidebar {
+    position: sticky;
+    top: 90px;
+}
+
+.dashboard-sidebar .card {
+    padding: 20px;
+}
+
+.action-list {
+    list-style: none;
+    padding: 0;
+    margin-top: 15px;
+}
+
+.action-list li {
+    margin-bottom: 10px;
+}
+
+.action-list a {
+    display: block;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f4f7f6;
+    color: #333;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.action-list a:hover {
+    background: #0056b3;
+    color: white;
+    transform: translateX(5px);
+}
+
+/* =========================
+   MAIN CONTENT
+========================= */
+
+.dashboard-main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* =========================
+   KPI STATS
+========================= */
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+}
+
+.stat-card {
+    background: white;
+    padding: 22px;
+    border-radius: 18px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 30px rgba(0,0,0,0.12);
+}
+
+.stat-card h3 {
+    font-size: 1rem;
+    color: #555;
+}
+
+.stat-number {
+    font-size: 2.4rem;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.stat-card span {
+    font-size: 0.85rem;
+    color: #777;
+}
+
+.stat-card.warning {
+    border-left: 6px solid #f39c12;
+}
+
+.stat-card.danger {
+    border-left: 6px solid #e74c3c;
+}
+
+.stat-card.success {
+    border-left: 6px solid #2ecc71;
+}
+.stat-link {
+    text-decoration: none !important;   /* ❌ removes underline */
+    color: inherit;                     /* keeps original colors */
+    display: block;
+}
+
+/* Extra safety: remove underline from inner text */
+.stat-link *,
+.stat-link:hover *,
+.stat-link:focus * {
+    text-decoration: none !important;
+}
+
+/* Optional: make it feel clickable */
+.stat-link:hover .stat-card {
+    cursor: pointer;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+}
+
+/* =========================
+   QUICK ACTIONS
+========================= */
+
+.quick-actions {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.action-btn {
+    padding: 14px 20px;
+    border-radius: 30px;
+    background: #0056b3;
+    color: white;
+    font-weight: bold;
+    text-decoration: none;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.action-btn:hover {
+    background: #004494;
+    transform: translateY(-2px);
+}
+
+.action-btn.danger {
+    background: #e74c3c;
+}
+
+.action-btn.danger:hover {
+    background: #c0392b;
+}
+
+/* =========================
+   CARD GLOBAL OVERRIDES
+========================= */
+
+.card {
+    border-radius: 18px;
+    background: white;
+    padding: 24px;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media (max-width: 900px) {
+    .dashboard-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-sidebar {
+        position: static;
+    }
+}

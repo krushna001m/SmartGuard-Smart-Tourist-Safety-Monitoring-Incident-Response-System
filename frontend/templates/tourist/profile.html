@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Profile | SmartGuard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="dashboard-header">
+    <div class="logo">SmartGuard Profile</div>
+    <nav>
+        <a href="{{ url_for('monitoring.dashboard') }}">Back to Dashboard</a>
+    </nav>
+</header>
+
+<div class="profile-container">
+<form id="profile-form" class="card horizontal-form">
+
+    <div class="form-columns">
+
+        <!-- LEFT COLUMN -->
+        <div class="form-column">
+
+            <h2>Medical Information</h2>
+            <p class="blockchain-note">🔒 Data secured by Blockchain</p>
+
+            <div class="form-row">
+                <label>Blood Type:</label>
+                <select id="blood_type">
+                    <option value="">Select...</option>
+                    <option value="A+">A+</option>
+                    <option value="O+">O+</option>
+                    <option value="B+">B+</option>
+                    <option value="AB+">AB+</option>
+                    <option value="A-">A-</option>
+                    <option value="O-">O-</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Allergies:</label>
+                <textarea id="allergies" rows="3"></textarea>
+            </div>
+
+            <div class="form-row">
+                <label>Emergency Contact:</label>
+                <input type="text" id="emergency_contact">
+            </div>
+
+            <div class="form-row">
+                <label>Medical Conditions:</label>
+                <input type="text" id="medical_conditions">
+            </div>
+
+        </div>
+
+        <!-- RIGHT COLUMN -->
+        <div class="form-column">
+
+            <h2>🤖 AI Travel Preferences</h2>
+            <p class="hint-text">Used to generate safe and personalized recommendations</p>
+
+            <div class="form-row">
+                <label>Preferred Activity Type</label>
+                <select id="activity_type">
+                    <option value="">Select</option>
+                    <option value="cultural">Cultural</option>
+                    <option value="adventure">Adventure</option>
+                    <option value="leisure">Leisure</option>
+                    <option value="nature">Nature</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Food Preference</label>
+                <select id="food_preference">
+                    <option value="">Select</option>
+                    <option value="veg">Vegetarian</option>
+                    <option value="non-veg">Non-Vegetarian</option>
+                    <option value="vegan">Vegan</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+                <label>Crowd Tolerance (Low → High)</label>
+                <input type="range" id="crowd_tolerance" min="1" max="5" value="3">
+            </div>
+
+            <div class="form-row">
+                <label>Budget Level (Low → High)</label>
+                <input type="range" id="budget_level" min="1" max="5" value="3">
+            </div>
+
+            <div class="form-row">
+                <label>Mobility Requirement</label>
+                <select id="mobility_level">
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- BUTTON CENTERED -->
+    <div class="form-actions">
+        <button type="submit" class="submit-btn">Save Profile</button>
+    </div>
+
+</form>
+
+
+<script src="{{ url_for('static', filename='js/tourist/tourist_auth.js') }}"></script>
+
+<script>
+/* =========================
+   LOAD MEDICAL PROFILE
+========================= */
+fetch("/tourist/medical-profile")
+    .then(res => res.json())
+    .then(data => {
+        if (!data) return;
+        document.getElementById("blood_type").value = data.blood_type || "";
+        document.getElementById("allergies").value = data.allergies || "";
+        document.getElementById("emergency_contact").value = data.emergency_contact || "";
+        document.getElementById("medical_conditions").value = data.medical_conditions || "";
+    });
+
+/* =========================
+   LOAD AI PREFERENCES
+========================= */
+fetch("/tourist/preferences")
+    .then(res => res.json())
+    .then(data => {
+        if (!data || !data.activity_type) return;
+        document.getElementById("activity_type").value = data.activity_type;
+        document.getElementById("food_preference").value = data.food_preference;
+        document.getElementById("crowd_tolerance").value = data.crowd_tolerance;
+        document.getElementById("budget_level").value = data.budget_level;
+        document.getElementById("mobility_level").value = data.mobility_level;
+    });
+
+/* =========================
+   SAVE PROFILE (MEDICAL + AI)
+========================= */
+document.getElementById("profile-form").addEventListener("submit", function(e) {
+    e.preventDefault();
+
+    const medicalData = {
+        blood_type: document.getElementById("blood_type").value,
+        allergies: document.getElementById("allergies").value,
+        emergency_contact: document.getElementById("emergency_contact").value,
+        medical_conditions: document.getElementById("medical_conditions").value
+    };
+
+    const preferences = {
+        activity_type: document.getElementById("activity_type").value,
+        food_preference: document.getElementById("food_preference").value,
+        crowd_tolerance: document.getElementById("crowd_tolerance").value,
+        budget_level: document.getElementById("budget_level").value,
+        mobility_level: document.getElementById("mobility_level").value
+    };
+
+    fetch("/tourist/medical-profile", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(medicalData)
+    });
+
+    fetch("/tourist/preferences", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(preferences)
+    })
+    .then(() => {
+        alert("Profile updated successfully ✔");
+        window.location.href = "{{ url_for('monitoring.dashboard') }}";
+    });
+});
+</script>
+
+</body>
+</html>
